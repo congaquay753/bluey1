@@ -1,0 +1,5 @@
+﻿secrets-local.txt
+*.secret.txt
+.env
+.env.*
+backend/target/
