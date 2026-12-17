@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 // URL của backend (Axum). Chỉ dùng phía server, không có tiền tố NEXT_PUBLIC_.
-const apiUrl = process.env.API_URL ?? "http://localhost:8080";
+// Bỏ "/" ở cuối: "https://x.app/" + "/api/..." thành "//api/..." và Vercel trả 308 lặp vô hạn.
+const apiUrl = (process.env.API_URL ?? "http://localhost:8080").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   // Tailwind v4 chạy qua loader của Turbopack (theo docs Next 16: app/getting-started/css.md).
