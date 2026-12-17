@@ -30,7 +30,7 @@ BEGIN
         EXECUTE format('ALTER TABLE %I ADD COLUMN IF NOT EXISTS is_published boolean NOT NULL DEFAULT true', t);
         EXECUTE format('ALTER TABLE %I ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now()', t);
 
-        -- Điền slug cho bản ghi cũ; trùng thì thêm hậu tố -2, -3...; rỗng thì dùng 'item'.
+        -- Điền slug cho bản ghi cũ; trùng thì giữ bản cũ nhất, các bản sau thêm hậu tố -<8 ký tự đầu của id>; rỗng thì dùng 'item'.
         EXECUTE format($f$
             WITH base AS (
                 SELECT id,
@@ -43,7 +43,7 @@ BEGIN
                 WHERE slug IS NULL
             )
             UPDATE %1$I AS t
-            SET slug = CASE WHEN base.n = 1 THEN base.s ELSE base.s || '-' || base.n END
+            SET slug = CASE WHEN base.n = 1 THEN base.s ELSE base.s || '-' || left(base.id::text, 8) END
             FROM base
             WHERE t.id = base.id
         $f$, t, src);

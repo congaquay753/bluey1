@@ -10,7 +10,7 @@ async fn content_fields_backfills_legacy_rows_and_is_rerunnable() {
     let pool = common::empty_db().await;
     sqlx::raw_sql(BASELINE).execute(&pool).await.unwrap();
     sqlx::raw_sql(
-        "INSERT INTO characters (name) VALUES ('Bingo Heeler!'), ('Bingo heeler'), ('???');
+        "INSERT INTO characters (name) VALUES ('Foo'), ('Foo'), ('Foo 2'), ('???');
          INSERT INTO favorites (user_key, item_type, item_id)
          VALUES ('u1', 'character', '00000000-0000-0000-0000-000000000001'),
                 ('u1', 'character', '00000000-0000-0000-0000-000000000001');",
@@ -28,7 +28,21 @@ async fn content_fields_backfills_legacy_rows_and_is_rerunnable() {
         .await
         .unwrap();
     slugs.sort();
-    assert_eq!(slugs, vec!["bingo-heeler", "bingo-heeler-2", "item"]);
+    let mut distinct = slugs.clone();
+    distinct.dedup();
+    assert_eq!(distinct.len(), 4, "slugs all distinct: {slugs:?}");
+    assert!(slugs.contains(&"foo".to_string()), "{slugs:?}");
+    assert!(slugs.contains(&"foo-2".to_string()), "{slugs:?}");
+    assert!(slugs.contains(&"item".to_string()), "{slugs:?}");
+    let suffixed: Vec<&String> = slugs
+        .iter()
+        .filter(|s| {
+            s.strip_prefix("foo-").is_some_and(|rest| {
+                rest.len() == 8 && rest.chars().all(|c| matches!(c, '0'..='9' | 'a'..='f'))
+            })
+        })
+        .collect();
+    assert_eq!(suffixed.len(), 1, "one uuid-suffixed duplicate: {slugs:?}");
 
     let favorites: i64 = sqlx::query_scalar("SELECT count(*) FROM favorites")
         .fetch_one(&pool)
