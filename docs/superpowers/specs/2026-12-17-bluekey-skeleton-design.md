@@ -105,7 +105,7 @@ backend/
     ├── main.rs             # entry chạy trên máy: đọc .env, bind cổng PORT (mặc định 8080)
     ├── lib.rs              # pub fn build_app(state) -> Router
     ├── config.rs           # Config::from_env(): đọc và kiểm tra env ở một chỗ
-    ├── db.rs               # pub async fn connect(&Config) -> PgPool (statement cache 0, max_connections nhỏ)
+    ├── db.rs               # pub fn lazy_pool(&str) -> Result<PgPool> (statement cache 0, max_connections nhỏ, kết nối lười)
     ├── state.rs            # AppState { pool }
     ├── error.rs            # AppError + IntoResponse
     └── features/
@@ -123,7 +123,7 @@ backend/
 - Phản hồi lỗi: `{"error":{"code":"not_found|bad_request|conflict|internal","message":"..."}}`.
 - Viết SQL tường minh với struct có kiểu, không dùng `row_to_json` và không ghép tên bảng bằng `format!`.
 - `main.rs` và `api/index.rs` chỉ là lớp vỏ mỏng, cùng gọi `config`, `db::connect` và `build_app`.
-- Phiên bản crate: chọn **một** phiên bản Axum tương thích với `vercel_runtime` và runtime Vercel hiện hành (kiểm tra ở bước lập kế hoạch). Cú pháp path param phải khớp với phiên bản đó.
+- Phiên bản crate: axum 0.8 + `vercel_runtime` 2.4 (feature `axum`, runtime Rust chính thức của Vercel; runtime cộng đồng `vercel-rust` đã ngừng hỗ trợ). Path param dùng cú pháp `{slug}`.
 
 ### 5.3 Endpoint trong phạm vi
 | Method | Path | Trả về |
@@ -156,9 +156,9 @@ frontend/src/
 │   ├── ui/Container.tsx, Card.tsx, Button.tsx, SectionTitle.tsx, SmartImage.tsx
 │   └── characters/CharacterCard.tsx, CharacterGrid.tsx
 └── lib/api/
-    ├── client.ts            # apiGet/apiPost; ApiError; server: API_URL, client: /api
-    ├── types.ts             # ApiList<T>, ApiItem<T>, ApiErrorBody
-    └── characters.ts        # getCharacters(), getCharacter(slug)
+    ├── server.ts            # apiGet<T>(); ApiError; chỉ dùng phía server (API_URL)
+    ├── types.ts             # ApiData<T>, ApiErrorBody, Character
+    └── characters.ts        # getCharacters()
 ```
 
 ### 6.2 Quy ước
@@ -176,7 +176,7 @@ frontend/src/
 - File hướng dẫn đã xóa và file báo cáo chưa track: **người dùng tự quyết** có commit hay không.
 
 ## 8. Kiểm thử
-- BE (`cargo test`): test tích hợp dùng `build_app` + `oneshot` trên một DB test (`TEST_DATABASE_URL`). Các trường hợp:
+- BE (`cargo test`): test tích hợp dùng `build_app` + `oneshot`, mỗi test một database mới trên Postgres Docker (`TEST_DATABASE_URL`, mặc định `localhost:54329`); test không bao giờ dùng `DATABASE_URL`. Helper gọi API phía client (`/api/...`) sẽ thêm cùng tính năng đầu tiên cần nó (favorites). Các trường hợp:
   - `/api/health` trả 200.
   - `/api/characters` có `data` và loại bỏ bản ghi chưa publish.
   - `/api/characters/{slug}` trả 200 khi slug tồn tại và 404 khi không.
