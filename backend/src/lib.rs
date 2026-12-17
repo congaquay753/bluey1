@@ -17,7 +17,8 @@ use crate::state::AppState;
 pub fn build_app(state: AppState, allowed_origins: &[String]) -> Router {
     let api = Router::new()
         .merge(features::health::routes())
-        .merge(features::characters::routes());
+        .merge(features::characters::routes())
+        .merge(features::episodes::routes());
 
     Router::new()
         .nest("/api", api)

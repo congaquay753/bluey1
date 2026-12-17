@@ -6,3 +6,9 @@ INSERT INTO characters (slug, name, role, bio, image_url, sort_order) VALUES
     ('character-2', 'Character Two', 'Little sister', 'Small, brave and full of ideas.', NULL, 2),
     ('character-3', 'Character Three', 'Dad', 'Always ready to play along.', NULL, 3)
 ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO episodes (slug, title, season, episode_number, description, video_url, sort_order) VALUES
+    ('episode-one', 'Episode One', 1, 1, 'A backyard full of games.', 'https://www.youtube.com/watch?v=79kAGBWc18w', 1),
+    ('episode-two', 'Episode Two', 1, 2, 'A rainy day indoors.', NULL, 2),
+    ('episode-three', 'Episode Three', 2, 1, 'A trip to the beach.', 'https://youtu.be/79kAGBWc18w', 3)
+ON CONFLICT (slug) DO NOTHING;

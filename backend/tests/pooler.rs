@@ -20,11 +20,26 @@ async fn all_requests_succeed_through_transaction_pooler() {
     .execute(&direct)
     .await
     .unwrap();
+    sqlx::query(
+        "INSERT INTO episodes (slug, title, season, episode_number, video_url, is_published)
+         VALUES ('ep', 'Ep', 1, 1, 'https://youtu.be/79kAGBWc18w', true)",
+    )
+    .execute(&direct)
+    .await
+    .unwrap();
 
     let pooled = lazy_pool(&common::pooler_url_for(&direct)).unwrap();
     let app = build_app(AppState { pool: pooled }, &[]);
 
-    let uris = ["/api/health", "/api/characters", "/api/characters/amy"];
+    let uris = [
+        "/api/health",
+        "/api/characters",
+        "/api/characters/amy",
+        "/api/episodes",
+        "/api/episodes?season=1",
+        "/api/episodes/seasons",
+        "/api/episodes/ep",
+    ];
     let handles: Vec<_> = (0..30)
         .map(|i| {
             let app = app.clone();
