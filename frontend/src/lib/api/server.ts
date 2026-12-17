@@ -33,11 +33,12 @@ export async function apiGet<T>(path: string): Promise<T> {
   const res = await fetch(`${apiBaseUrl()}/api${path}`, { cache: "no-store" });
 
   if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as ApiErrorBody | null;
+    // Một số lỗi (vd 503 của health/unavailable_app) không có "error" -> dùng ?.
+    const body = (await res.json().catch(() => null)) as Partial<ApiErrorBody> | null;
     throw new ApiError(
       res.status,
-      body?.error.code ?? "unknown",
-      body?.error.message ?? `Request to ${path} failed with status ${res.status}`,
+      body?.error?.code ?? "unknown",
+      body?.error?.message ?? `Request to ${path} failed with status ${res.status}`,
     );
   }
 

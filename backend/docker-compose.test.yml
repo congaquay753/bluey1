@@ -12,7 +12,8 @@ services:
   # pgbouncer ở chế độ transaction, giả lập Supabase Transaction Pooler (6543).
   # Dùng cho tests/pooler.rs. Mọi tên database đều được chuyển tới test-db.
   test-pooler:
-    image: edoburu/pgbouncer:latest
+    # Ghim theo digest (PgBouncer 1.26.1) để test pooler.rs không đổi hành vi khi image cập nhật.
+    image: edoburu/pgbouncer@sha256:bc8b7853f9f0b488bd2c5c68d9c83f0466f6e874b7a8e027298e9cffb4f44e3a
     depends_on:
       - test-db
     environment:

@@ -1,12 +1,15 @@
 //! Entry cho Vercel (runtime Rust chính thức). vercel.json rewrite mọi path về /api/index.
 use bluey1_api::{build_app, config::Config, db, state::AppState, unavailable_app};
 use tower::ServiceBuilder;
+use tracing_subscriber::EnvFilter;
 use vercel_runtime::Error;
 use vercel_runtime::axum::VercelLayer;
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    tracing_subscriber::fmt().with_env_filter("info").init();
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
+        .init();
 
     let router = match Config::from_env() {
         Ok(config) => match db::lazy_pool(&config.database_url) {
