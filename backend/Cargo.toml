@@ -12,6 +12,11 @@ path = "src/lib.rs"
 name = "server"
 path = "src/main.rs"
 
+# Vercel function: mỗi file trong api/ phải khai báo [[bin]] với tên riêng
+[[bin]]
+name = "index"
+path = "api/index.rs"
+
 [dependencies]
 axum = "0.8"
 tokio = { version = "1", features = ["full"] }
