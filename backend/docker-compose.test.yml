@@ -1,0 +1,10 @@
+# Postgres chỉ dùng cho test local (cargo test). Không liên quan Supabase.
+services:
+  test-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "54329:5432"
