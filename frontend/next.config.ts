@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
         hostname: "**.supabase.co",
         pathname: "/storage/v1/object/public/media/**",
       },
+      // Ảnh đại diện tập phim do backend lấy từ YouTube.
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+        pathname: "/vi/**",
+      },
     ],
   },
   // Trình duyệt gọi /api/* trên cùng domain FE; Next chuyển tiếp sang backend.
