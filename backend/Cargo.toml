@@ -7,6 +7,11 @@ edition = "2024"
 name = "bluey1_api"
 path = "src/lib.rs"
 
+# Chạy trên máy: cargo run --bin server
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
 [dependencies]
 axum = "0.8"
 tokio = { version = "1", features = ["full"] }

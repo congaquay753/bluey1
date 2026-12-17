@@ -4,7 +4,15 @@
 //! mặc định là Postgres trong Docker: `docker compose -f docker-compose.test.yml up -d`.
 #![allow(dead_code)] // mỗi file test chỉ dùng một phần helper
 
+use axum::{
+    body::Body,
+    http::{Request, StatusCode},
+};
+use bluey1_api::{build_app, state::AppState};
+use http_body_util::BodyExt;
+use serde_json::Value;
 use sqlx::{Connection, PgConnection, PgPool};
+use tower::ServiceExt;
 
 const DEFAULT_TEST_DATABASE_URL: &str = "postgres://postgres:postgres@localhost:54329/postgres";
 
@@ -34,4 +42,17 @@ pub async fn migrated_db() -> PgPool {
     let pool = empty_db().await;
     sqlx::migrate!("./migrations").run(&pool).await.unwrap();
     pool
+}
+
+/// Gửi GET tới router (không cần mở cổng mạng), trả về (status, JSON body).
+pub async fn get_json(pool: PgPool, uri: &str) -> (StatusCode, Value) {
+    let app = build_app(AppState { pool }, &[]);
+    let response = app
+        .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let status = response.status();
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    let json = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    (status, json)
 }
