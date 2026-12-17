@@ -122,6 +122,7 @@ backend/
 - Phản hồi thành công: list trả `{"data":[...]}`, một bản ghi trả `{"data":{...}}`.
 - Phản hồi lỗi: `{"error":{"code":"not_found|bad_request|conflict|internal","message":"..."}}`.
 - Viết SQL tường minh với struct có kiểu, không dùng `row_to_json` và không ghép tên bảng bằng `format!`.
+- Truy vấn qua Supabase Transaction Pooler (6543): mọi query gọi `.persistent(false)` và chạy trong transaction (`pool.begin()` … `commit()`); `db::ping` dùng cho health. Test hồi quy: `tests/pooler.rs` chạy qua pgbouncer chế độ transaction (Docker, cổng 54330).
 - `main.rs` và `api/index.rs` chỉ là lớp vỏ mỏng, cùng gọi `config`, `db::connect` và `build_app`.
 - Phiên bản crate: axum 0.8 + `vercel_runtime` 2.4 (feature `axum`, runtime Rust chính thức của Vercel; runtime cộng đồng `vercel-rust` đã ngừng hỗ trợ). Path param dùng cú pháp `{slug}`.
 

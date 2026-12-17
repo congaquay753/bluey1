@@ -17,6 +17,7 @@
 - Backend: mọi route nằm dưới `/api`. Thành công trả `{"data": ...}`, lỗi trả `{"error":{"code","message"}}` với code ∈ `not_found | bad_request | conflict | internal`.
 - Backend: `Config::from_env()` là nơi **duy nhất** đọc biến môi trường. Pool tạo **duy nhất** qua `db::lazy_pool` (bắt buộc `statement_cache_capacity(0)` cho Supabase Transaction Pooler cổng 6543).
 - Backend: SQL tường minh + struct có kiểu (`sqlx::FromRow`). Không dùng `row_to_json`, không ghép tên bảng từ input.
+- Backend: **mọi query** phải gọi `.persistent(false)` và chạy trong `pool.begin()` … `tx.commit()` (Supabase Transaction Pooler 6543 không dùng được prepared statement có tên, và có thể đổi kết nối giữa Parse/Bind). Khuôn mẫu: `backend/src/features/characters/repo.rs`; test `backend/tests/pooler.rs` (pgbouncer cổng 54330) sẽ bắt lỗi nếu quên.
 - CORS: chỉ cho các origin trong `ALLOWED_ORIGINS`. Danh sách rỗng = không cho origin nào. **Không bao giờ dùng `Any`.**
 - Test backend **không bao giờ** dùng `DATABASE_URL` (đó là Supabase). Chỉ dùng `TEST_DATABASE_URL`, mặc định `postgres://postgres:postgres@localhost:54329/postgres` (Docker).
 - Frontend: biến `API_URL` chỉ dùng phía server, **không** có tiền tố `NEXT_PUBLIC_`. Đọc docs trong `frontend/node_modules/next/dist/docs/` trước khi dùng API Next mà bạn không chắc (Next 16 khác bản cũ, ví dụ `export const dynamic` đã bị bỏ, dùng `await connection()`).
