@@ -1321,7 +1321,17 @@ ls -la "$HOME"/bluekey-backup-*.sql
 
 Expected: file có dung lượng > 0, chứa `CREATE TABLE public.characters`. Nếu `pg_dump` báo lệch phiên bản server, đổi image sang đúng phiên bản được báo (ví dụ `postgres:18-alpine`).
 
-- [ ] **Step 3: Chạy migration**
+- [ ] **Step 3: Kiểm tra dữ liệu favorites trước khi migrate**
+
+Migration thêm `CHECK (item_type IN ('character','episode','activity'))`. Chạy trong Supabase SQL Editor:
+
+```sql
+select item_type, count(*) from favorites group by item_type;
+```
+
+Expected: chỉ có các giá trị `character`, `episode`, `activity` (hoặc bảng trống). Nếu có giá trị khác thì **DỪNG** và hỏi người dùng cách xử lý (đổi tên hay xóa các dòng đó) — không tự xóa dữ liệu.
+
+- [ ] **Step 4: Chạy migration**
 
 ```bash
 cd backend && sqlx migrate run --database-url "$SUPABASE_SESSION_URL" && sqlx migrate info --database-url "$SUPABASE_SESSION_URL"; cd ..
@@ -1335,7 +1345,7 @@ Applied 2/migrate content fields (...)
 2/installed content fields
 ```
 
-- [ ] **Step 4: Kiểm tra kết quả trong Supabase SQL Editor**
+- [ ] **Step 5: Kiểm tra kết quả trong Supabase SQL Editor**
 
 ```sql
 select slug, name, sort_order, is_published from characters order by sort_order, name;
@@ -1348,7 +1358,7 @@ where relnamespace = 'public'::regnamespace
 
 Expected: mọi nhân vật cũ đều có `slug`; cả 6 dòng `relrowsecurity = true`.
 
-- [ ] **Step 5: (Tùy chọn, hỏi người dùng) Seed dữ liệu mẫu**
+- [ ] **Step 6: (Tùy chọn, hỏi người dùng) Seed dữ liệu mẫu**
 
 Chỉ làm nếu người dùng muốn thêm 3 nhân vật mẫu. Dán nội dung `backend/seeds/dev.sql` vào Supabase SQL Editor và Run. Ngoài ra, có thể trỏ ảnh của một nhân vật có sẵn tới ảnh local:
 
@@ -1356,7 +1366,7 @@ Chỉ làm nếu người dùng muốn thêm 3 nhân vật mẫu. Dán nội dun
 update characters set image_url = '/images/characters/character-1.png' where slug = '<slug-nhan-vat>';
 ```
 
-- [ ] **Step 6: Kiểm tra lại production health**
+- [ ] **Step 7: Kiểm tra lại production health**
 
 ```bash
 curl -s https://<bluey1-api-domain>/api/health; echo
