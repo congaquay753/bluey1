@@ -136,7 +136,7 @@ frontend/next.config.ts              # remotePatterns + https://i.ytimg.com/vi/*
   - Có `youtube_id`: `<YouTubeEmbed>` với `src="https://www.youtube-nocookie.com/embed/<id>"`, khung `aspect-video`, `title=<tiêu đề tập>`, `loading="lazy"`, `allowFullScreen`, `allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"`, `referrerPolicy="strict-origin-when-cross-origin"`.
   - Không có `youtube_id` nhưng có `video_url`: nút "Watch video ↗" (`target="_blank" rel="noopener noreferrer"`).
   - Không có link nào: ô "Video coming soon".
-- `generateMetadata` đặt tiêu đề tab `<title> · Bluekey`. Khi không tìm thấy tập thì dùng tiêu đề mặc định.
+- `generateMetadata` trả `{ title: <title> }`; template sẵn có trong `layout.tsx` (`%s | Bluekey`) cho ra tiêu đề tab `<title> | Bluekey`. Khi không tìm thấy tập thì dùng tiêu đề mặc định.
 
 ## 4. Xử lý lỗi
 
