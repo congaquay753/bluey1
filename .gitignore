@@ -1,7 +1,8 @@
-﻿secrets-local.txt
+secrets-local.txt
 *.secret.txt
 .env
 .env.*
+!.env.example
 backend/target/
 
 1.txt
