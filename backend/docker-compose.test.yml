@@ -8,3 +8,24 @@ services:
       POSTGRES_DB: postgres
     ports:
       - "54329:5432"
+
+  # pgbouncer ở chế độ transaction, giả lập Supabase Transaction Pooler (6543).
+  # Dùng cho tests/pooler.rs. Mọi tên database đều được chuyển tới test-db.
+  test-pooler:
+    image: edoburu/pgbouncer:latest
+    depends_on:
+      - test-db
+    environment:
+      DB_HOST: test-db
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      AUTH_TYPE: plain
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: "1"
+      MAX_CLIENT_CONN: "100"
+      # Supavisor (Supabase) không dịch tên prepared statement; pgbouncer >=1.21 thì có -> tắt đi.
+      MAX_PREPARED_STATEMENTS: "0"
+      ADMIN_USERS: postgres
+    ports:
+      - "54330:5432"

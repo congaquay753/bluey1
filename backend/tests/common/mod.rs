@@ -56,3 +56,18 @@ pub async fn get_json(pool: PgPool, uri: &str) -> (StatusCode, Value) {
     let json = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
     (status, json)
 }
+
+const DEFAULT_TEST_POOLER_URL_BASE: &str = "postgres://postgres:postgres@localhost:54330";
+
+/// URL tới CÙNG database của `pool`, nhưng đi qua pgbouncer (transaction mode, cổng 54330)
+/// giả lập Supabase Transaction Pooler. Chạy: `docker compose -f docker-compose.test.yml up -d`.
+pub fn pooler_url_for(pool: &PgPool) -> String {
+    let base = std::env::var("TEST_POOLER_URL_BASE")
+        .unwrap_or_else(|_| DEFAULT_TEST_POOLER_URL_BASE.to_string());
+    let db = pool
+        .connect_options()
+        .get_database()
+        .expect("test pool has a database name")
+        .to_string();
+    format!("{}/{db}", base.trim_end_matches('/'))
+}

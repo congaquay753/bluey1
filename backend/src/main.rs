@@ -17,8 +17,7 @@ async fn main() {
         db::lazy_pool(&config.database_url).expect("DATABASE_URL is not a valid Postgres URL");
 
     // Thử kết nối ngay để báo lỗi sớm khi chạy local.
-    sqlx::query("SELECT 1")
-        .execute(&pool)
+    db::ping(&pool)
         .await
         .expect("Cannot reach the database. Check DATABASE_URL in backend/.env");
 

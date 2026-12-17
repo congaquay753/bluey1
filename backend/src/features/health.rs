@@ -8,11 +8,8 @@ pub fn routes() -> Router<AppState> {
 }
 
 async fn health(State(state): State<AppState>) -> (StatusCode, Json<Value>) {
-    match sqlx::query_scalar::<_, i32>("SELECT 1")
-        .fetch_one(&state.pool)
-        .await
-    {
-        Ok(_) => (
+    match crate::db::ping(&state.pool).await {
+        Ok(()) => (
             StatusCode::OK,
             Json(json!({ "status": "ok", "db": "connected" })),
         ),
