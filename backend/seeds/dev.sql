@@ -12,3 +12,9 @@ INSERT INTO episodes (slug, title, season, episode_number, description, video_ur
     ('episode-two', 'Episode Two', 1, 2, 'A rainy day indoors.', NULL, 2),
     ('episode-three', 'Episode Three', 2, 1, 'A trip to the beach.', 'https://youtu.be/79kAGBWc18w', 3)
 ON CONFLICT (slug) DO NOTHING;
+
+INSERT INTO activities (slug, title, category, description, file_url, preview_url, sort_order) VALUES
+    ('activity-one', 'Activity One', 'Colouring', 'A colouring page to print.', 'https://example.com/activity-one.pdf', NULL, 1),
+    ('activity-two', 'Activity Two', 'Crafts', 'A simple paper craft.', NULL, NULL, 2),
+    ('activity-three', 'Activity Three', 'Games', 'A game for two players.', 'https://example.com/activity-three.pdf', NULL, 3)
+ON CONFLICT (slug) DO NOTHING;

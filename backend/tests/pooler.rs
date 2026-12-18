@@ -27,6 +27,13 @@ async fn all_requests_succeed_through_transaction_pooler() {
     .execute(&direct)
     .await
     .unwrap();
+    sqlx::query(
+        "INSERT INTO activities (slug, title, category, is_published)
+         VALUES ('act', 'Act', 'Crafts', true)",
+    )
+    .execute(&direct)
+    .await
+    .unwrap();
 
     let pooled = lazy_pool(&common::pooler_url_for(&direct)).unwrap();
     let app = build_app(AppState { pool: pooled }, &[]);
@@ -39,6 +46,10 @@ async fn all_requests_succeed_through_transaction_pooler() {
         "/api/episodes?season=1",
         "/api/episodes/seasons",
         "/api/episodes/ep",
+        "/api/activities",
+        "/api/activities?category=crafts",
+        "/api/activities/categories",
+        "/api/activities/act",
     ];
     let handles: Vec<_> = (0..30)
         .map(|i| {
