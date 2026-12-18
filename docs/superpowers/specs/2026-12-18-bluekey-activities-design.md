@@ -58,8 +58,8 @@ Bảng `activities` đã có đủ cột, **không cần migration mới**:
   - Category không khớp activity nào: trả `{"data":[]}`.
 - **`/categories`:**
   - Gộp các cách viết khác hoa thường thành một mục, chỉ tính activity đã publish, bỏ category NULL hoặc rỗng.
-  - Mỗi nhóm hiển thị bằng `min(btrim(category))`, sắp theo `lower(...)` tăng dần.
-  - SQL: `SELECT min(btrim(category)) FROM activities WHERE is_published AND btrim(coalesce(category,'')) <> '' GROUP BY lower(btrim(category)) ORDER BY lower(min(btrim(category)))`.
+  - Mỗi nhóm hiển thị bằng `min(btrim(category) COLLATE "C")`: so theo byte nên chữ hoa đứng trước, kết quả giống nhau trên mọi DB. Danh sách sắp theo `lower(...)` tăng dần.
+  - SQL: `SELECT min(btrim(category) COLLATE "C") FROM activities WHERE is_published AND btrim(coalesce(category, '')) <> '' GROUP BY lower(btrim(category)) ORDER BY lower(btrim(category))`.
 - **Thứ tự route:** `/activities/categories` khai báo trước `/activities/{slug}`, nên slug `categories` không dùng được.
 
 ### 2.2 JSON `Activity`
